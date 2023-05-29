@@ -107,7 +107,8 @@ open class PanModalPresentationController: UIPresentationController {
     private lazy var backgroundView: DimmedView = {
         let view: DimmedView
         if let color = presentable?.panModalBackgroundColor {
-            view = DimmedView(dimColor: color)
+            let preferredVisualEffect: Bool = presentable?.panModalPreferredVisualEffect == .some(true)
+            view = DimmedView(dimColor: color, preferredVisualEffect: preferredVisualEffect)
         } else {
             view = DimmedView()
         }
