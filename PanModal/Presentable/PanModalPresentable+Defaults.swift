@@ -16,6 +16,10 @@ public extension PanModalPresentable where Self: UIViewController {
     var panModalPreferredVisualEffect: Bool {
       return false
     }
+  
+    var panModalPreferredIndicatorInside: Bool {
+      return false
+    }
     
     var topOffset: CGFloat {
         return topLayoutOffset + 21.0

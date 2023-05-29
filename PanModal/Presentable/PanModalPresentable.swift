@@ -23,6 +23,8 @@ public protocol PanModalPresentable: AnyObject {
 
     var panModalPreferredVisualEffect: Bool { get }
   
+    var panModalPreferredIndicatorInside: Bool { get }
+  
     /**
      The scroll view embedded in the view controller.
      Setting this value allows for seamless transition scrolling between the embedded scroll view

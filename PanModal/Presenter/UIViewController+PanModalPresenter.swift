@@ -58,7 +58,11 @@ extension UIViewController: PanModalPresenter {
             viewControllerToPresent.modalPresentationCapturesStatusBarAppearance = true
             viewControllerToPresent.transitioningDelegate = PanModalPresentationDelegate.default
         }
-
+      
+        if viewControllerToPresent.showDragIndicator, viewControllerToPresent.panModalPreferredIndicatorInside {
+          viewControllerToPresent.additionalSafeAreaInsets.top = 8 + 5
+        }
+      
         present(viewControllerToPresent, animated: true, completion: completion)
     }
 

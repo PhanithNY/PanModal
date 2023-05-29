@@ -410,9 +410,10 @@ private extension PanModalPresentationController {
      & configures its layout constraints.
      */
     func addDragIndicatorView(to view: UIView) {
+        let renderIndicatorInside: Bool = presentable?.panModalPreferredIndicatorInside ?? false
         view.addSubview(dragIndicatorView)
         dragIndicatorView.translatesAutoresizingMaskIntoConstraints = false
-        dragIndicatorView.bottomAnchor.constraint(equalTo: view.topAnchor, constant: -Constants.indicatorYOffset).isActive = true
+        dragIndicatorView.bottomAnchor.constraint(equalTo: view.topAnchor, constant: renderIndicatorInside ? (Constants.indicatorYOffset+5) : -Constants.indicatorYOffset).isActive = true
         dragIndicatorView.centerXAnchor.constraint(equalTo: view.centerXAnchor).isActive = true
         dragIndicatorView.widthAnchor.constraint(equalToConstant: Constants.dragIndicatorSize.width).isActive = true
         dragIndicatorView.heightAnchor.constraint(equalToConstant: Constants.dragIndicatorSize.height).isActive = true
@@ -455,7 +456,11 @@ private extension PanModalPresentationController {
          Set the appropriate contentInset as the configuration within this class
          offsets it
          */
-        scrollView.contentInset.bottom = presentingViewController.bottomLayoutGuide.length
+        if #available(iOS 11.0, *) {
+          scrollView.contentInset.bottom = presentingViewController.view.safeAreaInsets.bottom
+        } else {
+          scrollView.contentInset.bottom = presentingViewController.bottomLayoutGuide.length
+        }
 
         /**
          As we adjust the bounds during `handleScrollViewTopBounce`
