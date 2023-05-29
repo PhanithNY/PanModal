@@ -56,9 +56,9 @@ public class DimmedView: UIView {
     private lazy var effectView: _CustomIntensityVisualEffectView = {
       let blur: UIBlurEffect
       if #available(iOS 13.0, *) {
-        blur = .init(style: .systemUltraThinMaterial)
+        blur = .init(style: .systemUltraThinMaterialDark)
       } else {
-        blur = .init(style: .regular)
+        blur = .init(style: .dark)
       }
       let effectView = _CustomIntensityVisualEffectView(effect: blur, intensity: 0.5)
       effectView.translatesAutoresizingMaskIntoConstraints = false
