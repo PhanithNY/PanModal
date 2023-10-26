@@ -40,6 +40,7 @@ extension UIViewController: PanModalPresenter {
      - Note: sourceView & sourceRect are only required for presentation on an iPad.
      */
     public func presentPanModal(_ viewControllerToPresent: PanModalPresentable.LayoutType,
+                                divertedToSystemStyle: Bool = false,
                                 sourceView: UIView? = nil,
                                 sourceRect: CGRect = .zero,
                                 completion: (() -> Void)? = nil) {
@@ -48,7 +49,7 @@ extension UIViewController: PanModalPresenter {
          Here, we deliberately do not check for size classes. More info in `PanModalPresentationDelegate`
          */
 
-      if #available(iOS 17.1, *) {
+      if #available(iOS 17.1, *), divertedToSystemStyle {
         viewControllerToPresent.modalPresentationStyle = .formSheet
         if let sheetPresentationController = viewControllerToPresent.sheetPresentationController {
           let fraction = UISheetPresentationController.Detent.custom { context in
@@ -56,7 +57,7 @@ extension UIViewController: PanModalPresenter {
           }
           sheetPresentationController.detents = [fraction, .large()]
           sheetPresentationController.preferredCornerRadius = 24.0
-          sheetPresentationController.prefersGrabberVisible = true
+//          sheetPresentationController.prefersGrabberVisible = true
         }
       } else {
         if UIDevice.current.userInterfaceIdiom == .pad {
