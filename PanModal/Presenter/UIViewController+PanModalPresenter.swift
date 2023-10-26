@@ -48,6 +48,17 @@ extension UIViewController: PanModalPresenter {
          Here, we deliberately do not check for size classes. More info in `PanModalPresentationDelegate`
          */
 
+      if #available(iOS 17.1, *) {
+        viewControllerToPresent.modalPresentationStyle = .formSheet
+        if let sheetPresentationController = viewControllerToPresent.sheetPresentationController {
+          let fraction = UISheetPresentationController.Detent.custom { context in
+            return 300
+          }
+          sheetPresentationController.detents = [fraction, .large()]
+          sheetPresentationController.preferredCornerRadius = 24.0
+          sheetPresentationController.prefersGrabberVisible = true
+        }
+      } else {
         if UIDevice.current.userInterfaceIdiom == .pad {
             viewControllerToPresent.modalPresentationStyle = .popover
             viewControllerToPresent.popoverPresentationController?.sourceRect = sourceRect
@@ -62,8 +73,9 @@ extension UIViewController: PanModalPresenter {
         if viewControllerToPresent.showDragIndicator, viewControllerToPresent.panModalPreferredIndicatorInside {
           viewControllerToPresent.additionalSafeAreaInsets.top = 8 + 5
         }
+      }
       
-        present(viewControllerToPresent, animated: true, completion: completion)
+      present(viewControllerToPresent, animated: true, completion: completion)
     }
 
 }
