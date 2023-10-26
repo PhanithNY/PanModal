@@ -53,7 +53,7 @@ extension UIViewController: PanModalPresenter {
         viewControllerToPresent.modalPresentationStyle = .formSheet
         if let sheetPresentationController = viewControllerToPresent.sheetPresentationController {
           let fraction = UISheetPresentationController.Detent.custom { context in
-            return 300
+            return 350
           }
           sheetPresentationController.detents = [fraction, .large()]
           sheetPresentationController.preferredCornerRadius = 24.0
