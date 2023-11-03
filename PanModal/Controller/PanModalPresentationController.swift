@@ -178,6 +178,11 @@ open class PanModalPresentationController: UIPresentationController {
         guard let containerView = containerView
             else { return }
 
+        // Fix iOS 17.1+ issue where sheet not display.
+        if panContainerView.frame == .zero {
+          adjustPresentedViewFrame()
+        }
+
         layoutBackgroundView(in: containerView)
         layoutPresentedView(in: containerView)
         configureScrollViewInsets()
