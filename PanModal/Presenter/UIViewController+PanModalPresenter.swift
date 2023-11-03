@@ -49,31 +49,19 @@ extension UIViewController: PanModalPresenter {
          Here, we deliberately do not check for size classes. More info in `PanModalPresentationDelegate`
          */
 
-      if #available(iOS 17.1, *), divertedToSystemStyle {
-        viewControllerToPresent.modalPresentationStyle = .formSheet
-        if let sheetPresentationController = viewControllerToPresent.sheetPresentationController {
-          let fraction = UISheetPresentationController.Detent.custom { context in
-            return 350
-          }
-          sheetPresentationController.detents = [fraction, .large()]
-          sheetPresentationController.preferredCornerRadius = 24.0
-//          sheetPresentationController.prefersGrabberVisible = true
-        }
+      if UIDevice.current.userInterfaceIdiom == .pad {
+        viewControllerToPresent.modalPresentationStyle = .popover
+        viewControllerToPresent.popoverPresentationController?.sourceRect = sourceRect
+        viewControllerToPresent.popoverPresentationController?.sourceView = sourceView ?? view
+        viewControllerToPresent.popoverPresentationController?.delegate = PanModalPresentationDelegate.default
       } else {
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            viewControllerToPresent.modalPresentationStyle = .popover
-            viewControllerToPresent.popoverPresentationController?.sourceRect = sourceRect
-            viewControllerToPresent.popoverPresentationController?.sourceView = sourceView ?? view
-            viewControllerToPresent.popoverPresentationController?.delegate = PanModalPresentationDelegate.default
-        } else {
-            viewControllerToPresent.modalPresentationStyle = .custom
-            viewControllerToPresent.modalPresentationCapturesStatusBarAppearance = true
-            viewControllerToPresent.transitioningDelegate = PanModalPresentationDelegate.default
-        }
+        viewControllerToPresent.modalPresentationStyle = .custom
+        viewControllerToPresent.modalPresentationCapturesStatusBarAppearance = true
+        viewControllerToPresent.transitioningDelegate = PanModalPresentationDelegate.default
+      }
       
-        if viewControllerToPresent.showDragIndicator, viewControllerToPresent.panModalPreferredIndicatorInside {
-          viewControllerToPresent.additionalSafeAreaInsets.top = 8 + 5
-        }
+      if viewControllerToPresent.showDragIndicator, viewControllerToPresent.panModalPreferredIndicatorInside {
+        viewControllerToPresent.additionalSafeAreaInsets.top = 8 + 5
       }
       
       present(viewControllerToPresent, animated: true, completion: completion)
