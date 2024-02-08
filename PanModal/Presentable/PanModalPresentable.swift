@@ -25,6 +25,8 @@ public protocol PanModalPresentable: AnyObject {
   
     var panModalPreferredIndicatorInside: Bool { get }
   
+    var additionalSafeAreaInsetsTop: CGFloat { get }
+    
     /**
      The scroll view embedded in the view controller.
      Setting this value allows for seamless transition scrolling between the embedded scroll view
