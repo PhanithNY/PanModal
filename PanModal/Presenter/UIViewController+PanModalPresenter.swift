@@ -61,7 +61,7 @@ extension UIViewController: PanModalPresenter {
       }
       
       if viewControllerToPresent.showDragIndicator, viewControllerToPresent.panModalPreferredIndicatorInside {
-        viewControllerToPresent.additionalSafeAreaInsets.top = 8 + 5
+        viewControllerToPresent.additionalSafeAreaInsets.top = 8 - 2//5
       } else {
         viewControllerToPresent.additionalSafeAreaInsets.top = viewControllerToPresent.additionalSafeAreaInsetsTop
       }
