@@ -443,38 +443,41 @@ private extension PanModalPresentationController {
     /**
      Configures the scroll view insets
      */
-    func configureScrollViewInsets() {
-
-        guard
-            let scrollView = presentable?.panScrollable,
-            !scrollView.isScrolling
-            else { return }
-
-        /**
-         Disable vertical scroll indicator until we start to scroll
-         to avoid visual bugs
-         */
-        scrollView.showsVerticalScrollIndicator = false
-        scrollView.scrollIndicatorInsets = presentable?.scrollIndicatorInsets ?? .zero
-
-        /**
-         Set the appropriate contentInset as the configuration within this class
-         offsets it
-         */
-        if #available(iOS 11.0, *) {
-          scrollView.contentInset.bottom = presentingViewController.view.safeAreaInsets.bottom
-        } else {
-          scrollView.contentInset.bottom = presentingViewController.bottomLayoutGuide.length
-        }
-
-        /**
-         As we adjust the bounds during `handleScrollViewTopBounce`
-         we should assume that contentInsetAdjustmentBehavior will not be correct
-         */
-        if #available(iOS 11.0, *) {
-            scrollView.contentInsetAdjustmentBehavior = .never
-        }
+  func configureScrollViewInsets() {
+    guard
+      let scrollView = presentable?.panScrollable,
+      !scrollView.isScrolling
+    else { return }
+    
+    DispatchQueue.main.async { [weak self] in
+      guard let self else { return }
+      
+      /**
+       Disable vertical scroll indicator until we start to scroll
+       to avoid visual bugs
+       */
+      scrollView.showsVerticalScrollIndicator = false
+      scrollView.scrollIndicatorInsets = presentable?.scrollIndicatorInsets ?? .zero
+      
+      /**
+       Set the appropriate contentInset as the configuration within this class
+       offsets it
+       */
+      if #available(iOS 11.0, *) {
+        scrollView.contentInset.bottom = presentingViewController.view.safeAreaInsets.bottom
+      } else {
+        scrollView.contentInset.bottom = presentingViewController.bottomLayoutGuide.length
+      }
+      
+      /**
+       As we adjust the bounds during `handleScrollViewTopBounce`
+       we should assume that contentInsetAdjustmentBehavior will not be correct
+       */
+      if #available(iOS 11.0, *) {
+        scrollView.contentInsetAdjustmentBehavior = .never
+      }
     }
+  }
 
 }
 
@@ -703,15 +706,17 @@ private extension PanModalPresentationController {
      */
     func observe(scrollView: UIScrollView?) {
         scrollObserver?.invalidate()
+        scrollObserver = nil
         scrollObserver = scrollView?.observe(\.contentOffset, options: .old) { [weak self] scrollView, change in
 
             /**
              Incase we have a situation where we have two containerViews in the same presentation
              */
+            DispatchQueue.main.async {
             guard self?.containerView != nil
                 else { return }
-
-            self?.didPanOnScrollView(scrollView, change: change)
+              self?.didPanOnScrollView(scrollView, change: change)
+            }
         }
     }
 
@@ -770,8 +775,9 @@ private extension PanModalPresentationController {
      Halts the scroll of a given scroll view & anchors it at the `scrollViewYOffset`
      */
     func haltScrolling(_ scrollView: UIScrollView) {
-        scrollView.setContentOffset(CGPoint(x: 0, y: scrollViewYOffset), animated: false)
-        scrollView.showsVerticalScrollIndicator = false
+      guard scrollView.window != nil, scrollView.superview != nil else { return }
+      scrollView.setContentOffset(CGPoint(x: 0, y: scrollViewYOffset), animated: false)
+      scrollView.showsVerticalScrollIndicator = false
     }
 
     /**
@@ -900,4 +906,18 @@ private extension UIScrollView {
         return isDragging && !isDecelerating || isTracking
     }
 }
+
+private extension Thread {
+  
+  static func runOnMainThread(_ callback: (() -> Void)?) {
+    if Thread.isMainThread {
+      callback?()
+    } else {
+      DispatchQueue.main.async {
+        callback?()
+      }
+    }
+  }
+}
+
 #endif
