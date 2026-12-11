@@ -60,11 +60,7 @@ extension UIViewController: PanModalPresenter {
         viewControllerToPresent.transitioningDelegate = PanModalPresentationDelegate.default
       }
       
-      if viewControllerToPresent.showDragIndicator, viewControllerToPresent.panModalPreferredIndicatorInside {
-        viewControllerToPresent.additionalSafeAreaInsets.top = 8 - 2//5
-      } else {
-        viewControllerToPresent.additionalSafeAreaInsets.top = viewControllerToPresent.additionalSafeAreaInsetsTop
-      }
+      viewControllerToPresent.additionalSafeAreaInsets.top = viewControllerToPresent.additionalSafeAreaInsetsTop
       
       present(viewControllerToPresent, animated: true, completion: completion)
     }
